@@ -91,28 +91,37 @@ def add_player(state: State, name: str, jersey_number: int, team: str):
 
 @route
 def game_tracker(state: State):
-    home_players = []
-    away_players = []
+    home_display = []
+    away_display = []
 
     for player in state.players:
         if player.team == "Home":
-            home_players.append([
-                Text(player.name + " #" + str(player.jersey_number)),
-                RelatedCheckBox("home_players", player.name)
-            ])
+            checkbox = RelatedCheckBox(
+                "home_players", player.name, False
+            )
+
+            home_display.append(
+                Label(
+                    player.name + " #" + str(player.jersey_number),
+                    checkbox
+                )
+            )
+            home_display.append(checkbox)
+            home_display.append("\n")
+
         elif player.team == "Away":
-            away_players.append([
-                Text(player.name + " #" + str(player.jersey_number)),
-                RelatedCheckBox("away_players", player.name)
-            ])
+            checkbox = RelatedCheckBox(
+                "away_players", player.name, False
+            )
 
-    home_display = []
-    for player in home_players:
-        home_display.extend(player)
-
-    away_display = []
-    for player in away_players:
-        away_display.extend(player)
+            away_display.append(
+                Label(
+                    player.name + " #" + str(player.jersey_number),
+                    checkbox
+                )
+            )
+            away_display.append(checkbox)
+            away_display.append("\n")
 
     return Page(state, [
         Header("Game Tracker"),
@@ -166,17 +175,15 @@ def leaderboard(state: State):
 
     for player in state.players:
         player_display.append(
-            Text(
-                player.name + " #" +
-                str(player.jersey_number) +
-                " | " + player.team +
-                " | Plus/Minus: " +
-                str(player.plus_minus)
-            )
+            player.name + " #" +
+            str(player.jersey_number) +
+            " | " + player.team +
+            " | Plus/Minus: " +
+            str(player.plus_minus) + "\n"
         )
 
     if len(state.players) == 0:
-        player_display.append(Text("No players have been added yet!"))
+        player_display.append("No players have been added yet!")
 
     return Page(state, [
         Header("Player Leaderboard"),
