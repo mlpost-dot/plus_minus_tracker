@@ -96,15 +96,23 @@ def game_tracker(state: State):
 
     for player in state.players:
         if player.team == "Home":
-            home_players.append(
-                (player.name + " #" + str(player.jersey_number),
-                 player.name)
-            )
+            home_players.append([
+                Text(player.name + " #" + str(player.jersey_number)),
+                RelatedCheckBox("home_players", player.name)
+            ])
         elif player.team == "Away":
-            away_players.append(
-                (player.name + " #" + str(player.jersey_number),
-                 player.name)
-            )
+            away_players.append([
+                Text(player.name + " #" + str(player.jersey_number)),
+                RelatedCheckBox("away_players", player.name)
+            ])
+
+    home_display = []
+    for player in home_players:
+        home_display.extend(player)
+
+    away_display = []
+    for player in away_players:
+        away_display.extend(player)
 
     return Page(state, [
         Header("Game Tracker"),
@@ -118,30 +126,34 @@ def game_tracker(state: State):
         SelectBox("scoring_team", ["Home", "Away"]),
 
         Header("Home Players on Ice"),
-        *[CheckBox(label, player_name)
-          for label, player_name in home_players],
+        *home_display,
 
         Header("Away Players on Ice"),
-        *[CheckBox(label, player_name)
-          for label, player_name in away_players],
+        *away_display,
 
         Button("Record Goal", record_goal),
         Button("View Leaderboard", leaderboard)
     ])
 
-
 @route
 def record_goal(state: State, scoring_team: str,
-                **selected_players):
+                home_players: list[str],
+                away_players: list[str]):
 
-    if scoring_team == state.home_team:
+    if scoring_team == "Home":
         state.home_score += 1
-    elif scoring_team == state.away_team:
+    else:
         state.away_score += 1
 
     for player in state.players:
-        if player.name in selected_players:
-            if player.team == scoring_team:
+        if player.name in home_players:
+            if scoring_team == "Home":
+                player.plus_minus += 1
+            else:
+                player.plus_minus -= 1
+
+        if player.name in away_players:
+            if scoring_team == "Away":
                 player.plus_minus += 1
             else:
                 player.plus_minus -= 1
@@ -155,16 +167,16 @@ def leaderboard(state: State):
     for player in state.players:
         player_display.append(
             Text(
-                player.name + " - " +
-                player.team + " Team - Plus/Minus: " +
+                player.name + " #" +
+                str(player.jersey_number) +
+                " | " + player.team +
+                " | Plus/Minus: " +
                 str(player.plus_minus)
             )
         )
 
     if len(state.players) == 0:
-        player_display.append(
-            Text("No players have been added yet!")
-        )
+        player_display.append(Text("No players have been added yet!"))
 
     return Page(state, [
         Header("Player Leaderboard"),
@@ -174,7 +186,7 @@ def leaderboard(state: State):
         Header("Player Statistics"),
         *player_display
     ])
-
+    
 start_server(State(
     players=[],
     home_team="Home",
