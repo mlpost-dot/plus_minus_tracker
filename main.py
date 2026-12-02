@@ -60,6 +60,7 @@ def view_roster(state: State):
         Text(state.message)
     ])
 
+
 @route
 def add_player_page(state: State):
     return Page(state, [
