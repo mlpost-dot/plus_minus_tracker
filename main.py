@@ -118,10 +118,12 @@ def game_tracker(state: State):
         SelectBox("scoring_team", ["Home", "Away"]),
 
         Header("Home Players on Ice"),
-        *[CheckBox(name, name) for name, name in home_players],
+        *[CheckBox(label, player_name)
+          for label, player_name in home_players],
 
         Header("Away Players on Ice"),
-        *[CheckBox(name, name) for name, name in away_players],
+        *[CheckBox(label, player_name)
+          for label, player_name in away_players],
 
         Button("Record Goal", record_goal),
         Button("View Leaderboard", leaderboard)
@@ -147,14 +149,31 @@ def record_goal(state: State, scoring_team: str,
     return game_tracker(state)
 
 @route
-def leaderboard(state: State, scoring_team: str = "",
-                **kwargs):
+def leaderboard(state: State):
+    player_display = []
+
+    for player in state.players:
+        player_display.append(
+            Text(
+                player.name + " - " +
+                player.team + " Team - Plus/Minus: " +
+                str(player.plus_minus)
+            )
+        )
+
+    if len(state.players) == 0:
+        player_display.append(
+            Text("No players have been added yet!")
+        )
+
     return Page(state, [
         Header("Player Leaderboard"),
         Button("Home", index),
-        Button("Game Tracker", game_tracker)
-    ])
+        Button("Game Tracker", game_tracker),
 
+        Header("Player Statistics"),
+        *player_display
+    ])
 
 start_server(State(
     players=[],
