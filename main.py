@@ -31,23 +31,32 @@ def index(state: State):
     ])
         
 @route
-def view_roster(state:State):
-    roster_display = []
+def view_roster(state: State):
+    home_roster = []
+    away_roster = []
 
     for player in state.players:
-        roster_display.append(
-            Text(
-                player.name + " - Jersey #" +
-                str(player.jersey_number) + " - " +
-                player.team
-            ))
+        player_info = (
+            player.name + " - Jersey #" +
+            str(player.jersey_number)
+        )
+
+        if player.team == "Home":
+            home_roster.append(player_info)
+        elif player.team == "Away":
+            away_roster.append(player_info)
 
     return Page(state, [
         Header("Player Roster"),
         Button("Home", index),
         Button("Add Player", add_player_page),
-        Text("Here are all the players!"),
-        *roster_display,
+
+        Header("Home Team", 2),
+        BulletedList(home_roster),
+
+        Header("Away Team", 2),
+        BulletedList(away_roster),
+
         Text(state.message)
     ])
 
