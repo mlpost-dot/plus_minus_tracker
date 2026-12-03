@@ -25,8 +25,8 @@ def index(state: State):
         Header("Hockey Tracker"),
         Text("Welcome to the Hockey Tracker!"),
         Button("View Roster", view_roster),
-        Button("Game Tracker", game_tracker),
         Button("Add Player", add_player_page),
+        Button("Game Tracker", game_tracker),
         Button("Leaderboard", leaderboard)
     ])
         
@@ -50,6 +50,7 @@ def view_roster(state: State):
         Header("Player Roster"),
         Button("Home", index),
         Button("Add Player", add_player_page),
+        Button("Manage Roster", manage_roster_page),
 
         Header("Home Team", 2),
         BulletedList(home_roster),
@@ -59,6 +60,106 @@ def view_roster(state: State):
 
         Text(state.message)
     ])
+
+
+@route
+def manage_roster_page(state: State):
+    player_options = []
+
+    for player in state.players:
+        player_options.append(
+            player.name + " - #" +
+            str(player.jersey_number) +
+            " (" + player.team + ")"
+        )
+
+    if len(state.players) == 0:
+        return Page(state, [
+            Header("Manage Roster"),
+            Text("There are no players to manage!"),
+            Button("Back to Roster", view_roster)
+        ])
+
+    return Page(state, [
+        Header("Manage Roster"),
+        Button("Home", index),
+        Button("Back to Roster", view_roster),
+
+        Header("Delete a Player"),
+        Text("Select the player you want to delete:"),
+        SelectBox("player_to_delete", player_options),
+        Button("Delete Player", delete_player),
+
+        Header("Change a Player's Team"),
+        Text("Select the player you want to move:"),
+        SelectBox("player_to_move", player_options),
+
+        Text("Select their new team:"),
+        SelectBox("new_team", ["Home", "Away"]),
+        Button("Change Team", change_team),
+
+        Text(state.message)
+    ])
+
+
+@route
+def delete_player(state: State, player_to_delete: str,
+                  **kwargs):
+
+    for player in state.players:
+        player_option = (
+            player.name + " - #" +
+            str(player.jersey_number) +
+            " (" + player.team + ")"
+        )
+
+        if player_option == player_to_delete:
+            state.players.remove(player)
+            state.message = player.name + " was deleted!"
+            break
+
+    return view_roster(state)
+
+
+@route
+def change_team(state: State, player_to_move: str,
+                new_team: str, **kwargs):
+
+    for player in state.players:
+        player_option = (
+            player.name + " - #" +
+            str(player.jersey_number) +
+            " (" + player.team + ")"
+        )
+
+        if player_option == player_to_move:
+
+            if player.team == new_team:
+                state.message = "Player is already on that team!"
+                return view_roster(state)
+
+            jersey_taken = False
+
+            for other_player in state.players:
+                if (other_player.team == new_team and
+                    other_player.jersey_number == player.jersey_number):
+                    jersey_taken = True
+
+            if jersey_taken:
+                state.message = (
+                    "That jersey number is already taken "
+                    "by the other team!"
+                )
+                return view_roster(state)
+
+            player.team = new_team
+            state.message = (
+                player.name + " was moved to " +
+                new_team + "!"
+            )
+            break
+
+    return view_roster(state)
 
 
 @route
